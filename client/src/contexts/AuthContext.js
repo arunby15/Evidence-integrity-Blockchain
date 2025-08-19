@@ -1,6 +1,8 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
+import apiUrl from "../config";
+
 
 const AuthContext = createContext();
 
@@ -65,7 +67,7 @@ export function AuthProvider({ children }) {
       if (!address) return false;
 
       // Request a nonce from the server
-      const nonceResponse = await axios.get(`/api/auth/nonce/${address}`);
+      const nonceResponse = await axios.get(`${apiUrl}/api/auth/nonce/${address}`);
       const { nonce } = nonceResponse.data;
 
       // Create the message to sign
@@ -78,7 +80,7 @@ export function AuthProvider({ children }) {
       });
 
       // Verify signature with the server
-      const verifyResponse = await axios.post('/api/auth/verify', {
+      const verifyResponse = await axios.post(`${apiUrl}/api/auth/verify`, {
         address,
         signature
       });
