@@ -7,7 +7,6 @@ import styled from 'styled-components';
 
 const DashboardContainer = styled.div`
   animation: fadeIn 0.3s ease-in-out;
-
   @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -212,24 +211,27 @@ const NoDataIcon = styled.div`
 const Dashboard = () => {
   const { currentUser } = useAuth();
   const [cases, setCases] = useState([]);
-  const [stats, setStats] = useState({
-    totalCases: 0,
-    totalEvidence: 0,
-    verifiedEvidence: 0,
-    tamperedEvidence: 0
-  });
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        // Fetch cases
-        const response = await axios.get('/api/cases');
-        setCases(response.data.cases);
-        setStats(response.data.stats);
-        setLoading(false);
+        const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000'; 
+        const response = await axios.get(`${apiUrl}/api/cases`);
+        
+        if (response.data) {
+          setCases(response.data.cases || []);
+          setStats(response.data.stats || {
+            totalCases: 0,
+            totalEvidence: 0,
+            verifiedEvidence: 0,
+            tamperedEvidence: 0
+          });
+        }
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
+      } finally {
         setLoading(false);
       }
     };
@@ -237,7 +239,6 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Format date for display
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateString).toLocaleDateString(undefined, options);
@@ -252,12 +253,13 @@ const Dashboard = () => {
         </CreateButton>
       </DashboardHeader>
 
+      {/* ✅ Render stats only if available */}
       <StatsContainer>
         <StatCard>
           <StatIcon color="var(--primary-color)">
             <FaFileAlt />
           </StatIcon>
-          <StatValue>{stats.totalCases}</StatValue>
+          <StatValue>{stats?.totalCases ?? 0}</StatValue>
           <StatLabel>Total Cases</StatLabel>
         </StatCard>
         
@@ -265,7 +267,7 @@ const Dashboard = () => {
           <StatIcon color="var(--secondary-color)">
             <FaBoxOpen />
           </StatIcon>
-          <StatValue>{stats.totalEvidence}</StatValue>
+          <StatValue>{stats?.totalEvidence ?? 0}</StatValue>
           <StatLabel>Total Evidence Items</StatLabel>
         </StatCard>
         
@@ -273,7 +275,7 @@ const Dashboard = () => {
           <StatIcon color="var(--success-color)">
             <FaCheckCircle />
           </StatIcon>
-          <StatValue>{stats.verifiedEvidence}</StatValue>
+          <StatValue>{stats?.verifiedEvidence ?? 0}</StatValue>
           <StatLabel>Verified Evidence</StatLabel>
         </StatCard>
         
@@ -281,7 +283,7 @@ const Dashboard = () => {
           <StatIcon color="var(--error-color)">
             <FaExclamationTriangle />
           </StatIcon>
-          <StatValue>{stats.tamperedEvidence}</StatValue>
+          <StatValue>{stats?.tamperedEvidence ?? 0}</StatValue>
           <StatLabel>Potentially Tampered</StatLabel>
         </StatCard>
       </StatsContainer>
